@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMK STORE • Premium Curated Products</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    
+    <!-- 🔥 Firebase SDK - Realtime Database (exact new project) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:wght@600&amp;display=swap');
+        
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 25% 25%, rgba(16,185,129,0.12) 0%, transparent 50%),
+                        radial-gradient(circle at 75% 75%, rgba(16,185,129,0.08) 0%, transparent 60%);
+            animation: softPulse 25s ease infinite;
+        }
+        
+        @keyframes softPulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            animation: titleReveal 1.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+            background: linear-gradient(90deg, #111827, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        @keyframes titleReveal {
+            0% { opacity: 0; transform: translateY(80px) scale(0.9); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        .floating-product {
+            animation: floatGentle 6s ease-in-out infinite;
+            transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .floating-product:hover {
+            transform: scale(1.12) rotate(4deg) !important;
+        }
+        
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-25px) rotate(2deg); }
+        }
+        
+        .product-card {
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-22px) scale(1.03);
+            box-shadow: 0 40px 80px -20px rgb(16 185 129 / 0.25);
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -3px;
+            left: 0;
+            background: linear-gradient(to right, #10b981, #34d399);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .nav-link:hover:after { width: 100%; }
+        
+        .modal {
+            animation: modalPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        @keyframes modalPop {
+            0% { transform: scale(0.75) translateY(60px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        
+        .gallery-main {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .toast {
+            animation: toastIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        
+        @keyframes toastIn {
+            from { transform: translateY(50px) scale(0.9); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        
+        .input-focus {
+            transition: all 0.3s ease;
+        }
+        
+        .input-focus:focus {
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+            border-color: rgb(16 185 129);
+        }
+        
+        .stagger-item {
+            animation: staggerFade 0.8s forwards;
+        }
+        
+        @keyframes staggerFade {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 overflow-x-hidden">
+    <!-- NAVBAR -->
+    <nav class="bg-white border-b sticky top-0 z-50 shadow-sm backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
+            <div onclick="navigateTo('home')" class="flex items-center gap-x-3 cursor-pointer group">
+                <div class="w-10 h-10 bg-gradient-to-br from-emerald-600 to-teal-500 rounded-3xl flex items-center justify-center text-white font-bold text-3xl transition-all group-active:scale-95">I</div>
+                <div class="text-3xl font-semibold tracking-[-2px]">IMK STORE</div>
+            </div>
+            
+            <div class="flex items-center gap-x-10 text-sm font-medium">
+                <a onclick="navigateTo('home')" class="nav-link cursor-pointer hover:text-emerald-600 transition">Home</a>
+                <a onclick="navigateTo('products')" class="nav-link cursor-pointer hover:text-emerald-600 transition">Products</a>
+                <a onclick="navigateTo('admin')" class="nav-link cursor-pointer hover:text-emerald-600 transition">Admin</a>
+            </div>
+            
+            <button onclick="navigateTo('products')" 
+                    class="px-9 py-4 bg-gradient-to-r from-emerald-600 to-teal-500 hover:brightness-110 active:scale-95 transition-all text-white rounded-3xl text-sm font-semibold flex items-center gap-x-3 shadow-lg">
+                <i class="fas fa-store"></i> SHOP COLLECTION
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div id="main-content" class="min-h-screen"></div>
+
+    <!-- PRODUCT MODAL -->
+    <div id="product-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[100] p-4">
+        <div class="modal bg-white max-w-6xl w-full rounded-3xl overflow-hidden shadow-2xl">
+            <div class="flex flex-col lg:flex-row">
+                <div class="lg:w-1/2 bg-slate-50 p-10">
+                    <div id="modal-main-image" class="gallery-main aspect-square w-full rounded-3xl overflow-hidden bg-white border shadow-inner"></div>
+                    <div id="modal-thumbnails" class="flex gap-4 mt-8 overflow-x-auto pb-4 snap-x"></div>
+                </div>
+                <div class="lg:w-1/2 p-10 lg:p-14 flex flex-col">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div id="modal-title" class="text-4xl font-semibold tracking-tight"></div>
+                            <div id="modal-price" class="text-5xl font-semibold text-emerald-600 mt-2"></div>
+                        </div>
+                        <button onclick="closeModal()" class="text-4xl text-slate-300 hover:text-slate-500 transition">×</button>
+                    </div>
+                    <div id="modal-description" class="prose mt-10 text-slate-600 leading-relaxed flex-1"></div>
+                    <div class="mt-auto pt-8">
+                        <button onclick="handleBuyNow()" 
+                                class="w-full py-7 bg-gradient-to-r from-emerald-600 to-teal-500 hover:brightness-110 active:scale-[0.985] transition-all text-white text-2xl font-medium rounded-3xl flex items-center justify-center gap-x-4 shadow-xl">
+                            BUY NOW <i class="fas fa-arrow-up-right-from-square"></i>
+                        </button>
+                        <p class="text-center text-slate-400 text-xs mt-6 tracking-widest">TRUSTED AFFILIATE PARTNER • SECURE CHECKOUT</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed bottom-8 right-8 bg-slate-900 text-white px-8 py-4 rounded-3xl shadow-2xl flex items-center gap-x-3 toast">
+        <i class="fas fa-check-circle text-emerald-400"></i>
+        <span id="toast-text" class="font-medium"></span>
+    </div>
+
+    <script>
+        // 🔥 YOUR EXACT NEW REALTIME DATABASE CONFIG
+        const firebaseConfig = {
+          apiKey: "AIzaSyCkXKAwwGy6Fwp3c4qKZ1j7tuHcY9_Ll00",
+          authDomain: "imk-store-55f50.firebaseapp.com",
+          databaseURL: "https://imk-store-55f50-default-rtdb.asia-southeast1.firebasedatabase.app",
+          projectId: "imk-store-55f50",
+          storageBucket: "imk-store-55f50.appspot.com",
+          messagingSenderId: "566651709584",
+          appId: "1:566651709584:web:fc789e38c75b2c9917d015",
+          measurementId: "G-QRPJNZTQJ5"
+        };
+
+        let app, database;
+        let products = [];
+        let currentProduct = null;
+        let isAdminLoggedIn = false;
+        const ADMIN_PASSWORD = "imk1976";
+
+        // Initialize Firebase Realtime Database
+        function initFirebase() {
+            app = firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+        }
+
+        // Load products from Realtime Database
+        async function loadProducts() {
+            if (!database) return;
+            try {
+                const snapshot = await database.ref('products').once('value');
+                products = [];
+                snapshot.forEach(child => {
+                    products.push({ id: child.key, ...child.val() });
+                });
+            } catch (e) {
+                console.error("Realtime DB error:", e);
+                showToast("Connection issue. Please check your Firebase rules.", true);
+            }
+        }
+
+        // Save / Update product (Amazon image URLs only)
+        async function saveProductToCloud(title, price, link, desc, imageUrlsString, editingId = null) {
+            if (!database) {
+                showToast("Database not ready", true);
+                return;
+            }
+            
+            const imageUrls = imageUrlsString
+                .split(/[\n,]+/)
+                .map(url => url.trim())
+                .filter(url => url.length > 10 && url.startsWith("http"));
+            
+            const productData = {
+                title: title.trim(),
+                price: parseFloat(price),
+                affiliateLink: link.trim(),
+                description: desc.trim(),
+                images: imageUrls.length ? imageUrls : ["https://picsum.photos/id/870/1200/1200"]
+            };
+            
+            try {
+                if (editingId) {
+                    await database.ref(`products/${editingId}`).update(productData);
+                } else {
+                    await database.ref('products').push(productData);
+                }
+                await loadProducts();
+                showToast(editingId ? "Product updated successfully" : "Product added to cloud");
+            } catch (e) {
+                console.error(e);
+                showToast("Save failed. Check your Firebase rules.", true);
+            }
+        }
+
+        async function deleteProductFromCloud(id) {
+            if (!database) return;
+            try {
+                await database.ref(`products/${id}`).remove();
+                await loadProducts();
+            } catch (e) {
+                showToast("Delete failed", true);
+            }
+        }
+
+        // ============== RENDER HOME ==============
+        function renderHome() {
+            const html = `
+                <div class="hero-bg min-h-screen flex items-center relative">
+                    <div onclick="navigateTo('products')" class="floating-product absolute hidden xl:block left-[6%] top-[20%] w-80 bg-white rounded-3xl shadow-2xl overflow-hidden cursor-pointer">
+                        <img src="https://picsum.photos/id/1015/800/800" class="w-full aspect-square object-cover">
+                        <div class="p-6 text-center">
+                            <div class="font-medium text-xl">Minimal Desk Lamp</div>
+                            <div class="text-emerald-600 text-lg">$89</div>
+                        </div>
+                    </div>
+                    <div onclick="navigateTo('products')" class="floating-product absolute hidden xl:block right-[7%] bottom-[25%] w-72 bg-white rounded-3xl shadow-2xl overflow-hidden cursor-pointer -rotate-3">
+                        <img src="https://picsum.photos/id/201/800/800" class="w-full aspect-square object-cover">
+                        <div class="p-6 text-center">
+                            <div class="font-medium text-xl">Ceramic Mug Set</div>
+                            <div class="text-emerald-600 text-lg">$45</div>
+                        </div>
+                    </div>
+
+                    <div class="max-w-3xl mx-auto text-center px-6 relative z-10">
+                        <div class="inline-flex items-center bg-white/80 backdrop-blur-3xl px-8 py-3 rounded-3xl text-xs font-medium tracking-[3px] mb-8 border border-white shadow-inner">
+                            <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse mr-4"></span>
+                            CURATED • TIMELESS • PREMIUM
+                        </div>
+                        <h1 class="hero-title text-[108px] md:text-[130px] leading-none font-semibold tracking-[-7px]">
+                            IMK STORE
+                        </h1>
+                        <p class="mt-6 text-2xl text-slate-600 max-w-lg mx-auto">
+                            Objects of intention.<br>
+                            Crafted for a lifetime.
+                        </p>
+                        <button onclick="navigateTo('products')" 
+                                class="mt-16 group px-16 py-7 bg-gradient-to-r from-emerald-600 to-teal-500 text-white text-xl font-medium rounded-3xl inline-flex items-center gap-x-6 shadow-2xl shadow-emerald-300/50 active:scale-95 transition-all">
+                            DISCOVER THE COLLECTION
+                            <i class="fas fa-arrow-right text-2xl transition-transform group-hover:translate-x-2"></i>
+                        </button>
+                        <div class="mt-28 flex justify-center gap-x-12 text-xs text-slate-400">
+                            <div><i class="fas fa-shield-alt"></i> SECURE</div>
+                            <div><i class="fas fa-truck"></i> FAST SHIPPING</div>
+                            <div><i class="fas fa-undo"></i> 30-DAY RETURNS</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById("main-content").innerHTML = html;
+        }
+
+        // ============== PRODUCTS PAGE (exactly 2 columns on mobile) ==============
+        function renderProducts() {
+            let cardsHTML = '';
+            products.forEach((p, i) => {
+                const mainImg = p.images && p.images[0] ? p.images[0] : "https://picsum.photos/id/870/800/800";
+                cardsHTML += `
+                    <div onclick="openProductModal('${p.id}')" 
+                         class="product-card stagger-item bg-white rounded-3xl overflow-hidden border border-slate-100 cursor-pointer group"
+                         style="animation-delay: ${i * 80}ms">
+                        <div class="relative aspect-square overflow-hidden">
+                            <img src="${mainImg}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            <div class="absolute top-6 right-6 bg-white/95 backdrop-blur px-6 py-2 text-sm font-semibold rounded-3xl shadow">$${p.price}</div>
+                        </div>
+                        <div class="p-8">
+                            <h3 class="font-medium text-2xl leading-tight group-hover:text-emerald-600 transition">${p.title}</h3>
+                        </div>
+                    </div>
+                `;
+            });
+
+            const html = `
+                <div class="max-w-7xl mx-auto px-6 py-20">
+                    <div class="mb-16 max-w-md">
+                        <div class="text-emerald-600 text-xs tracking-[2.5px] font-medium">CAREFULLY CURATED</div>
+                        <h2 class="text-6xl font-semibold tracking-tighter">Our Collection</h2>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                        ${cardsHTML || '<p class="col-span-full py-32 text-center text-slate-400 text-xl">No products yet. Add some in Admin.</p>'}
+                    </div>
+                </div>
+            `;
+            document.getElementById("main-content").innerHTML = html;
+        }
+
+        // ============== MODAL ==============
+        function openProductModal(id) {
+            currentProduct = products.find(p => p.id === id);
+            if (!currentProduct) return;
+            
+            const modal = document.getElementById("product-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            
+            const mainImg = currentProduct.images && currentProduct.images[0] ? currentProduct.images[0] : "https://picsum.photos/id/870/800/800";
+            document.getElementById("modal-main-image").innerHTML = `<img src="${mainImg}" class="w-full h-full object-cover">`;
+            
+            let thumbsHTML = (currentProduct.images || []).map((img, i) => `
+                <div onclick="switchGalleryImage(${i});event.stopImmediatePropagation()" 
+                     class="w-24 h-24 flex-shrink-0 rounded-2xl overflow-hidden border-2 border-transparent hover:border-emerald-500 cursor-pointer transition-all">
+                    <img src="${img}" class="w-full h-full object-cover">
+                </div>
+            `).join('');
+            document.getElementById("modal-thumbnails").innerHTML = thumbsHTML;
+            
+            document.getElementById("modal-title").textContent = currentProduct.title;
+            document.getElementById("modal-price").innerHTML = `$${currentProduct.price}`;
+            document.getElementById("modal-description").innerHTML = `<p class="text-slate-600">${currentProduct.description}</p>`;
+        }
+
+        function switchGalleryImage(i) {
+            if (!currentProduct || !currentProduct.images) return;
+            document.getElementById("modal-main-image").innerHTML = `<img src="${currentProduct.images[i]}" class="w-full h-full object-cover gallery-main">`;
+        }
+
+        function closeModal() {
+            const modal = document.getElementById("product-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function handleBuyNow() {
+            if (currentProduct && currentProduct.affiliateLink) {
+                window.open(currentProduct.affiliateLink, "_blank");
+            }
+        }
+
+        // ============== ADMIN PANEL ==============
+        function renderAdmin() {
+            if (!isAdminLoggedIn) {
+                document.getElementById("main-content").innerHTML = `
+                    <div class="min-h-screen bg-slate-50 flex items-center justify-center">
+                        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-12">
+                            <div class="text-center mb-10">
+                                <div class="mx-auto w-20 h-20 bg-emerald-100 text-emerald-600 rounded-3xl flex items-center justify-center text-5xl">🔑</div>
+                                <h2 class="text-4xl font-semibold tracking-tight mt-6">Admin Portal</h2>
+                            </div>
+                            <input id="admin-pass" type="password" placeholder="Enter admin password" 
+                                   class="block w-full px-8 py-6 text-xl border border-slate-200 rounded-3xl input-focus outline-none"
+                                   onkeypress="if(event.key==='Enter') checkAdminLogin()">
+                            <button onclick="checkAdminLogin()" 
+                                    class="mt-8 w-full py-7 bg-gradient-to-r from-slate-900 to-black text-white rounded-3xl text-xl font-medium transition">ACCESS DASHBOARD</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            let rows = products.map(p => {
+                const img = p.images && p.images[0] ? p.images[0] : "https://picsum.photos/id/870/800/800";
+                return `
+                    <div class="flex items-center gap-6 py-8 px-8 border-b last:border-none hover:bg-slate-50 transition">
+                        <img src="${img}" class="w-20 h-20 object-cover rounded-2xl">
+                        <div class="flex-1">
+                            <div class="font-medium text-xl">${p.title}</div>
+                            <div class="text-emerald-600 font-medium">$${p.price}</div>
+                        </div>
+                        <button onclick="editProduct('${p.id}');event.stopImmediatePropagation()" class="px-8 py-3.5 text-sm border rounded-2xl hover:bg-slate-100">Edit</button>
+                        <button onclick="deleteProduct('${p.id}');event.stopImmediatePropagation()" class="px-8 py-3.5 text-sm text-red-600 hover:bg-red-50 rounded-2xl">Delete</button>
+                    </div>
+                `;
+            }).join('');
+            
+            const html = `
+                <div class="max-w-6xl mx-auto px-6 py-16">
+                    <div class="flex justify-between items-center mb-12">
+                        <h1 class="text-5xl font-semibold tracking-tight">Admin Dashboard</h1>
+                        <button onclick="logoutAdmin()" class="text-red-600 flex items-center gap-x-2 font-medium">LOGOUT <i class="fas fa-sign-out-alt"></i></button>
+                    </div>
+                    
+                    <div class="bg-white border rounded-3xl p-12 mb-16">
+                        <h2 id="form-heading" class="text-3xl font-semibold mb-10">Add New Product</h2>
+                        <form id="admin-form" onsubmit="handleAdminForm(event)" class="space-y-8">
+                            <input id="p-title" placeholder="Product Title" required class="w-full px-8 py-6 border rounded-3xl text-lg input-focus">
+                            <div class="grid grid-cols-2 gap-6">
+                                <input id="p-price" type="number" step="0.01" placeholder="Price (USD)" required class="w-full px-8 py-6 border rounded-3xl text-lg input-focus">
+                                <input id="p-link" type="url" placeholder="Affiliate Link" required class="w-full px-8 py-6 border rounded-3xl text-lg input-focus">
+                            </div>
+                            <textarea id="p-desc" rows="4" placeholder="Full product description" required class="w-full px-8 py-6 border rounded-3xl text-lg input-focus"></textarea>
+                            
+                            <div>
+                                <label class="block text-sm font-medium mb-3">Amazon Image URLs (one per line)</label>
+                                <textarea id="p-images" rows="3" placeholder="https://m.media-amazon.com/images/I/...&#10;https://m.media-amazon.com/images/I/..." 
+                                    class="w-full px-8 py-6 border rounded-3xl text-lg input-focus resize-y"></textarea>
+                            </div>
+                            
+                            <button type="submit" id="submit-btn" class="w-full py-7 text-xl font-medium bg-gradient-to-r from-emerald-600 to-teal-500 text-white rounded-3xl transition">ADD PRODUCT TO STORE</button>
+                        </form>
+                    </div>
+                    
+                    <div class="bg-white border rounded-3xl overflow-hidden">
+                        <div class="bg-slate-50 px-10 py-6 text-lg font-medium border-b">All Products (${products.length})</div>
+                        <div class="divide-y">${rows || '<div class="p-20 text-center text-slate-400">No products yet. Add your first Amazon product above.</div>'}</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById("main-content").innerHTML = html;
+        }
+
+        function checkAdminLogin() {
+            const input = document.getElementById("admin-pass");
+            if (input && input.value === ADMIN_PASSWORD) {
+                isAdminLoggedIn = true;
+                renderAdmin();
+                showToast("Welcome back");
+            } else {
+                showToast("Incorrect password", true);
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            renderAdmin();
+        }
+
+        let editingId = null;
+
+        function editProduct(id) {
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+            editingId = id;
+            document.getElementById("form-heading").textContent = "Edit Product";
+            document.getElementById("p-title").value = prod.title;
+            document.getElementById("p-price").value = prod.price;
+            document.getElementById("p-link").value = prod.affiliateLink;
+            document.getElementById("p-desc").value = prod.description;
+            document.getElementById("p-images").value = prod.images ? prod.images.join('\n') : '';
+            document.getElementById("submit-btn").textContent = "UPDATE PRODUCT";
+            window.scrollTo({ top: 200, behavior: "smooth" });
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm("Delete permanently?")) return;
+            await deleteProductFromCloud(id);
+            showToast("Product removed");
+            renderAdmin();
+        }
+
+        async function handleAdminForm(e) {
+            e.preventDefault();
+            const title = document.getElementById("p-title").value;
+            const price = document.getElementById("p-price").value;
+            const link = document.getElementById("p-link").value;
+            const desc = document.getElementById("p-desc").value;
+            const urlsString = document.getElementById("p-images").value;
+            
+            await saveProductToCloud(title, price, link, desc, urlsString, editingId);
+            
+            editingId = null;
+            document.getElementById("admin-form").reset();
+            document.getElementById("form-heading").textContent = "Add New Product";
+            document.getElementById("submit-btn").textContent = "ADD PRODUCT TO STORE";
+            renderAdmin();
+        }
+
+        function navigateTo(page) {
+            if (page === "home") renderHome();
+            else if (page === "products") renderProducts();
+            else if (page === "admin") renderAdmin();
+        }
+
+        function showToast(msg, error = false) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-text").innerHTML = msg;
+            toast.style.backgroundColor = error ? "#ef4444" : "#0f172a";
+            toast.classList.remove("hidden");
+            setTimeout(() => toast.classList.add("hidden"), 3200);
+        }
+
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") {
+                const modal = document.getElementById("product-modal");
+                if (!modal.classList.contains("hidden")) closeModal();
+            }
+        });
+
+        // ============== INIT ==============
+        async function init() {
+            initFirebase();
+            await loadProducts();
+            renderHome();
+            console.log("%c✅ IMK STORE — Final Realtime Database (New Project) Ready", "color:#10b981; font-family:monospace");
+        }
+        
+        window.onload = init;
+    </script>
+</body>
+</html>
